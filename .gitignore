@@ -1,0 +1,13 @@
+# .NET / WPF build outputs
+bin/
+obj/
+dist/
+*.user
+*.suo
+.vs/
+
+# Logs & local data
+*.log
+*.db
+*.db-wal
+*.db-shm

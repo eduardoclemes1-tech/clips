@@ -1,0 +1,470 @@
+<Window x:Class="Clips.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:Clips.Controls"
+        Title="Clips"
+        Width="392"
+        Height="530"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        ResizeMode="NoResize"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        RenderOptions.BitmapScalingMode="HighQuality">
+
+    <Border x:Name="RootBorder"
+            CornerRadius="0"
+            BorderThickness="1"
+            ClipToBounds="True">
+        <Border.RenderTransform>
+            <TranslateTransform x:Name="RootTranslate" Y="0"/>
+        </Border.RenderTransform>
+
+        <Grid>
+            <!-- ==================== VIEW 1: CLIPBOARD PRINCIPAL ==================== -->
+            <Grid x:Name="ClipboardView" Visibility="Visible">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Faixa Superior (tingida com a cor do Windows) -->
+                <Border x:Name="HeaderBand" Grid.Row="0" Padding="14,10,12,8">
+                    <StackPanel>
+                        <!-- Cabeçalho: Título + Contador + Ações -->
+                        <Grid Margin="0,0,0,8">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Clips"
+                                           Foreground="#F4F4F8"
+                                           FontFamily="Segoe UI"
+                                           FontSize="14"
+                                           FontWeight="SemiBold"
+                                           VerticalAlignment="Center"/>
+                                <TextBlock x:Name="CountBadgeText"
+                                           Text="0 itens"
+                                           Foreground="#B8B4CC"
+                                           FontFamily="Segoe UI"
+                                           FontSize="11"
+                                           Margin="8,2,0,0"
+                                           VerticalAlignment="Center"/>
+                                <Border x:Name="PausedBadge"
+                                        Visibility="Collapsed"
+                                        Background="#44F59E0B"
+                                        BorderBrush="#CCF59E0B"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="5,1"
+                                        Margin="8,0,0,0"
+                                        VerticalAlignment="Center">
+                                    <TextBlock Text="PAUSADO"
+                                               Foreground="#FDE68A"
+                                               FontFamily="Segoe UI"
+                                               FontSize="9.5"
+                                               FontWeight="SemiBold"/>
+                                </Border>
+                            </StackPanel>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="AddSnippetBtn"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Width="26" Height="24"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Novo snippet fixo"
+                                        Click="AddSnippetBtn_Click">
+                                    <TextBlock Text="&#xE710;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#E4E0F4"/>
+                                </Button>
+                                <Button x:Name="PauseBtn"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Width="26" Height="24"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Pausar / retomar captura"
+                                        Click="PauseBtn_Click">
+                                    <TextBlock x:Name="PauseGlyph" Text="&#xE769;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#D4D0E6"/>
+                                </Button>
+                                <Button x:Name="ClearHistoryBtn"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Width="26" Height="24"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Limpar histórico (mantém fixados)"
+                                        Click="ClearHistoryBtn_Click">
+                                    <TextBlock Text="&#xE74D;" FontFamily="Segoe MDL2 Assets" FontSize="11.5" Foreground="#D4D0E6"/>
+                                </Button>
+                                <Button x:Name="SettingsBtn"
+                                        Style="{StaticResource IconButtonStyle}"
+                                        Width="26" Height="24"
+                                        Margin="0,0,2,0"
+                                        ToolTip="Ajustes"
+                                        Click="SettingsBtn_Click">
+                                    <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#D4D0E6"/>
+                                </Button>
+                                <Button Style="{StaticResource IconButtonStyle}"
+                                        Width="24" Height="24"
+                                        ToolTip="Ocultar (Esc)"
+                                        Click="HideBtn_Click">
+                                    <TextBlock Text="&#xE70D;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#D4D0E6"/>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+
+                        <!-- Caixa de Busca Instantânea -->
+                        <Grid Margin="0,0,0,8">
+                            <TextBox x:Name="SearchBox"
+                                     Style="{StaticResource DarkTextBoxStyle}"
+                                     Height="30"
+                                     Padding="28,4,26,4"
+                                     TextChanged="SearchBox_TextChanged"/>
+                            <TextBlock Text="&#xE721;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="12"
+                                       Foreground="#A8A4BC"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Margin="9,0,0,0"
+                                       IsHitTestVisible="False"/>
+                            <TextBlock x:Name="SearchPlaceholder"
+                                       Text="Buscar no histórico, snippets ou app..."
+                                       Foreground="#9490AA"
+                                       FontFamily="Segoe UI"
+                                       FontSize="12"
+                                       HorizontalAlignment="Left"
+                                       VerticalAlignment="Center"
+                                       Margin="30,0,0,0"
+                                       IsHitTestVisible="False"/>
+                            <Button x:Name="ClearSearchBtn"
+                                    Visibility="Collapsed"
+                                    Style="{StaticResource IconButtonStyle}"
+                                    Width="22" Height="22"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Center"
+                                    Margin="0,0,4,0"
+                                    ToolTip="Limpar busca"
+                                    Click="ClearSearchBtn_Click">
+                                <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="9.5" Foreground="#C8C4D8"/>
+                            </Button>
+                        </Grid>
+
+                        <!-- Abas de Filtro -->
+                        <StackPanel Orientation="Horizontal">
+                            <Button x:Name="TabAllBtn" Tag="all" Content="Tudo" Style="{StaticResource FilterTabStyle}" Margin="0,0,4,0" Click="FilterTab_Click"/>
+                            <Button x:Name="TabPinnedBtn" Tag="pinned" Content="Fixados" Style="{StaticResource FilterTabStyle}" Margin="0,0,4,0" Click="FilterTab_Click"/>
+                            <Button x:Name="TabImagesBtn" Tag="images" Content="Imagens" Style="{StaticResource FilterTabStyle}" Margin="0,0,4,0" Click="FilterTab_Click"/>
+                            <Button x:Name="TabLinksBtn" Tag="links" Content="Links" Style="{StaticResource FilterTabStyle}" Margin="0,0,4,0" Click="FilterTab_Click"/>
+                            <Button x:Name="TabColorsBtn" Tag="colors" Content="Cores" Style="{StaticResource FilterTabStyle}" Margin="0,0,4,0" Click="FilterTab_Click"/>
+                            <Button x:Name="TabCodeBtn" Tag="code" Content="Código" Style="{StaticResource FilterTabStyle}" Click="FilterTab_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Painel inline: Criar Snippet Fixo -->
+                <Border x:Name="NewSnippetBand"
+                        Grid.Row="1"
+                        Visibility="Collapsed"
+                        Background="#EE161424"
+                        BorderBrush="#33FFFFFF"
+                        BorderThickness="0,1,0,1"
+                        Padding="14,10">
+                    <StackPanel>
+                        <TextBlock Text="Novo Snippet Fixo"
+                                   Foreground="#F4F4F8"
+                                   FontFamily="Segoe UI"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,6"/>
+                        <TextBox x:Name="SnippetTitleBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Height="28"
+                                 Margin="0,0,0,6"
+                                 ToolTip="Título opcional (ex: E-mail comercial, Comando Git)"/>
+                        <TextBox x:Name="SnippetContentBox"
+                                 Style="{StaticResource DarkTextBoxStyle}"
+                                 Height="66"
+                                 AcceptsReturn="True"
+                                 TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
+                                 Padding="8,6"
+                                 Margin="0,0,0,8"
+                                 ToolTip="Conteúdo do snippet"/>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button Content="Cancelar"
+                                    Style="{StaticResource PillButtonStyle}"
+                                    Background="Transparent"
+                                    Foreground="#B4B0C8"
+                                    Margin="0,0,6,0"
+                                    Click="CancelSnippetBtn_Click"/>
+                            <Button x:Name="SaveSnippetBtn"
+                                    Content="Salvar Snippet"
+                                    Style="{StaticResource PillButtonStyle}"
+                                    Background="{DynamicResource AccentBrush}"
+                                    FontWeight="SemiBold"
+                                    Click="SaveSnippetBtn_Click"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Banner discreto de atualização -->
+                <Border x:Name="UpdateBanner"
+                        Grid.Row="2"
+                        Visibility="Collapsed"
+                        Background="#CC1E1A33"
+                        Padding="14,6,12,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="UpdateBannerText"
+                                   Text="Nova versão disponível!"
+                                   Foreground="#F4F4F8"
+                                   FontFamily="Segoe UI"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                        <Button x:Name="UpdateNowBtn"
+                                Grid.Column="1"
+                                Content="Atualizar"
+                                Style="{StaticResource PillButtonStyle}"
+                                Background="{DynamicResource AccentBrush}"
+                                FontWeight="SemiBold"
+                                Click="UpdateNowBtn_Click"/>
+                    </Grid>
+                </Border>
+
+                <!-- Lista de Clips -->
+                <Border x:Name="ClipsListBand" Grid.Row="3">
+                    <Grid>
+                        <ScrollViewer x:Name="ClipsScrollViewer"
+                                      VerticalScrollBarVisibility="Hidden"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Padding="8,6,8,6">
+                            <StackPanel x:Name="ClipsPanel"/>
+                        </ScrollViewer>
+
+                        <StackPanel x:Name="EmptyStatePanel"
+                                    Visibility="Collapsed"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Margin="24">
+                            <TextBlock Text="&#xE77F;"
+                                       FontFamily="Segoe MDL2 Assets"
+                                       FontSize="28"
+                                       Foreground="#7A7690"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,0,0,8"/>
+                            <TextBlock x:Name="EmptyStateTitle"
+                                       Text="Nenhum item por aqui ainda"
+                                       Foreground="#C4C0D6"
+                                       FontFamily="Segoe UI"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="EmptyStateSub"
+                                       Text="Copie qualquer texto, link, cor ou print com Ctrl+C."
+                                       Foreground="#8E8AA4"
+                                       FontFamily="Segoe UI"
+                                       FontSize="11"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Rodapé de Dicas Rápidas -->
+                <Border x:Name="FooterBand" Grid.Row="4" Padding="12,6,12,7" BorderBrush="#1AFFFFFF" BorderThickness="0,1,0,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Enter colar  •  Shift+Enter limpo  •  Ctrl+P fixar"
+                                   Foreground="#9490AA"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10"
+                                   VerticalAlignment="Center"/>
+                        <TextBlock x:Name="ShortcutHintText"
+                                   Grid.Column="1"
+                                   Text="Alt+V"
+                                   Foreground="#B8B4CC"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ==================== VIEW 2: AJUSTES ==================== -->
+            <Grid x:Name="SettingsView" Visibility="Collapsed">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <Border x:Name="SettingsHeaderBand" Grid.Row="0" Padding="10,9,14,9">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Button Style="{StaticResource IconButtonStyle}"
+                                Width="28" Height="26"
+                                Margin="0,0,6,0"
+                                Click="BackToMainBtn_Click">
+                            <TextBlock Text="&#xE72B;" FontFamily="Segoe MDL2 Assets" FontSize="12" Foreground="#F4F4F8"/>
+                        </Button>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="Ajustes"
+                                   Foreground="#F4F4F8"
+                                   FontFamily="Segoe UI"
+                                   FontSize="13.5"
+                                   FontWeight="SemiBold"
+                                   VerticalAlignment="Center"/>
+
+                        <TextBlock x:Name="VersionBadgeText"
+                                   Grid.Column="2"
+                                   Text="v1.0.0"
+                                   Foreground="#C8C4D8"
+                                   FontFamily="Segoe UI"
+                                   FontSize="11"
+                                   VerticalAlignment="Center"/>
+                    </Grid>
+                </Border>
+
+                <Border x:Name="SettingsBodyBand" Grid.Row="1" Padding="16,12,16,10">
+                    <ScrollViewer VerticalScrollBarVisibility="Hidden"
+                                  HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel>
+                            <!-- Opacidade -->
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="38"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Opacidade" Foreground="#B4B0C4" FontFamily="Segoe UI" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <controls:ThinSliderControl x:Name="OpacitySlider" Grid.Column="1" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="OpacityPercentText" Grid.Column="2" Text="94%" Foreground="#F4F4F8" FontFamily="Segoe UI" FontSize="12" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- Switches -->
+                            <CheckBox x:Name="TransparentGlassCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Fundo transparente (vidro Acrylic)" Margin="0,0,0,9" Click="TransparentGlassCheck_Click"/>
+                            <CheckBox x:Name="OpenNearCursorCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Abrir perto do cursor do mouse" Margin="0,0,0,9" Click="OpenNearCursorCheck_Click"/>
+                            <CheckBox x:Name="AutoPasteCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Colar automaticamente ao selecionar" Margin="0,0,0,9" Click="AutoPasteCheck_Click"/>
+                            <CheckBox x:Name="PastePlainDefaultCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Colar texto puro por padrão" Margin="0,0,0,9" Click="PastePlainDefaultCheck_Click"/>
+                            <CheckBox x:Name="CaptureImagesCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Capturar imagens e prints" Margin="0,0,0,9" Click="CaptureImagesCheck_Click"/>
+                            <CheckBox x:Name="IgnorePasswordsCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Ignorar gerenciadores de senha" Margin="0,0,0,9" Click="IgnorePasswordsCheck_Click"/>
+                            <CheckBox x:Name="AnimationsCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Animações suaves" Margin="0,0,0,9" Click="AnimationsCheck_Click"/>
+                            <CheckBox x:Name="ShowInTaskbarCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Mostrar na barra de tarefas" Margin="0,0,0,9" Click="ShowInTaskbarCheck_Click"/>
+                            <CheckBox x:Name="AutostartCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Iniciar com o Windows" Margin="0,0,0,9" Click="AutostartCheck_Click"/>
+                            <CheckBox x:Name="PinWindowCheck" Style="{StaticResource ModernCheckBoxStyle}" Content="Fixar painel na tela" Margin="0,0,0,14" Click="PinWindowCheck_Click"/>
+
+                            <!-- Atalho 1: Abrir / Ocultar -->
+                            <TextBlock Text="Atalho: Abrir / ocultar Clips" Foreground="#A8A4B8" FontFamily="Segoe UI" FontSize="11" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="OpenHotkeyBtn" Grid.Column="0" Content="Alt+V" Style="{StaticResource PillButtonStyle}" Height="28" FontSize="11.5" FontWeight="SemiBold" Click="OpenHotkeyBtn_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Width="28" Height="28" Margin="6,0,0,0" ToolTip="Desativar" Click="ClearOpenHotkeyBtn_Click">
+                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#A8A4B8"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Atalho 2: Pausar Captura -->
+                            <TextBlock Text="Atalho: Pausar / retomar captura" Foreground="#A8A4B8" FontFamily="Segoe UI" FontSize="11" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="PauseHotkeyBtn" Grid.Column="0" Content="Clique para definir" Style="{StaticResource PillButtonStyle}" Height="28" FontSize="11.5" FontWeight="SemiBold" Click="PauseHotkeyBtn_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Width="28" Height="28" Margin="6,0,0,0" ToolTip="Desativar" Click="ClearPauseHotkeyBtn_Click">
+                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#A8A4B8"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Atalho 3: Colar último sem formatação -->
+                            <TextBlock Text="Atalho: Colar último texto puro" Foreground="#A8A4B8" FontFamily="Segoe UI" FontSize="11" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Button x:Name="PastePlainHotkeyBtn" Grid.Column="0" Content="Clique para definir" Style="{StaticResource PillButtonStyle}" Height="28" FontSize="11.5" FontWeight="SemiBold" Click="PastePlainHotkeyBtn_Click"/>
+                                <Button Grid.Column="1" Style="{StaticResource IconButtonStyle}" Width="28" Height="28" Margin="6,0,0,0" ToolTip="Desativar" Click="ClearPastePlainHotkeyBtn_Click">
+                                    <TextBlock Text="&#xE711;" FontFamily="Segoe MDL2 Assets" FontSize="11" Foreground="#A8A4B8"/>
+                                </Button>
+                            </Grid>
+
+                            <!-- Limite de Histórico -->
+                            <TextBlock Text="Limite do histórico (fixados nunca são apagados)" Foreground="#A8A4B8" FontFamily="Segoe UI" FontSize="11" Margin="0,0,0,6"/>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                <Button x:Name="Limit100Btn" Tag="100" Content="100" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="HistoryLimitBtn_Click"/>
+                                <Button x:Name="Limit300Btn" Tag="300" Content="300" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="HistoryLimitBtn_Click"/>
+                                <Button x:Name="Limit500Btn" Tag="500" Content="500" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="HistoryLimitBtn_Click"/>
+                                <Button x:Name="Limit1000Btn" Tag="1000" Content="1000" Style="{StaticResource PillButtonStyle}" Click="HistoryLimitBtn_Click"/>
+                            </StackPanel>
+
+                            <!-- Apps Ignorados -->
+                            <TextBlock Text="Apps ignorados (processos separados por vírgula)" Foreground="#A8A4B8" FontFamily="Segoe UI" FontSize="11" Margin="0,0,0,4"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBox x:Name="IgnoredAppsBox"
+                                         Grid.Column="0"
+                                         Style="{StaticResource DarkTextBoxStyle}"
+                                         Height="28"
+                                         FontSize="11"/>
+                                <Button Grid.Column="1"
+                                        Content="Salvar"
+                                        Style="{StaticResource PillButtonStyle}"
+                                        Margin="6,0,0,0"
+                                        Height="28"
+                                        Click="SaveIgnoredAppsBtn_Click"/>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Rodapé Ajustes -->
+                <Border x:Name="SettingsFooterBand" Grid.Row="2" Padding="14,8,12,8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StatusText"
+                                   Text="Clips v1.0.0"
+                                   Foreground="#A8A4B8"
+                                   FontFamily="Segoe UI"
+                                   FontSize="10.5"
+                                   TextTrimming="CharacterEllipsis"
+                                   VerticalAlignment="Center"
+                                   Margin="0,0,8,0"/>
+                        <Button Grid.Column="1" Content="Atualizações" Style="{StaticResource PillButtonStyle}" Margin="0,0,6,0" Click="CheckUpdatesBtn_Click"/>
+                        <Button Grid.Column="2" Content="Sair" Style="{StaticResource PillButtonStyle}" Background="Transparent" Foreground="#A8A4B8" Click="QuitBtn_Click"/>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
