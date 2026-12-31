@@ -2,6 +2,8 @@
 
 <div align="center">
 
+[![Release](https://img.shields.io/github/v/release/eduardoclemes1-tech/clips?color=0078D4&label=Release)](https://github.com/eduardoclemes1-tech/clips/releases/latest)
+[![Build](https://github.com/eduardoclemes1-tech/clips/actions/workflows/build-windows.yml/badge.svg)](https://github.com/eduardoclemes1-tech/clips/actions/workflows/build-windows.yml)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 ![.NET 8](https://img.shields.io/badge/.NET_8-WPF_Native-512BD4?logo=dotnet&logoColor=white)
 ![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?logo=windows&logoColor=white)
